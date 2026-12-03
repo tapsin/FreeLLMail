@@ -1,0 +1,6 @@
+node_modules/
+*.freellmail
+*.freellmail.onceki
+*.eml
+*.zip
+.env

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FreeLLMail</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head>
+<body>
+<header><div><strong>FreeLLMail</strong><small>Yerel posta istemcisi ve API geçidi</small></div><button id="lock" class="quiet" hidden>Kasayı kilitle</button></header>
+<main>
+<p id="status" role="status"></p>
+<form id="unlock" hidden>
+ <h1 id="unlock-title">Şifreli kasa</h1>
+ <label>Kasa parolası <input name="password" type="password" minlength="12" maxlength="512" required autocomplete="current-password"></label>
+ <button>Kasayı aç</button>
+</form>
+<section id="workspace" hidden>
+<details id="settings"><summary>Hesaplar ve bağlantı ayarları</summary>
+ <div class="bar"><label>Kayıtlı hesap <select id="edit-account"></select></label><button type="button" id="new-account" class="quiet">Yeni hesap</button></div>
+ <form id="account" autocomplete="off">
+  <div class="fields">
+   <label>Hesap adı<input name="label" placeholder="Kişisel posta" maxlength="80" required></label>
+   <label>E-posta adresi<input name="email" type="email" required></label>
+   <label>Oturum kullanıcı adı (isteğe bağlı)<input name="user" placeholder="Boşsa e-posta adresi"></label>
+   <label>Kimlik doğrulama<select name="auth"><option value="password">Parola / uygulama parolası</option><option value="oauth">OAuth2 tokenı</option></select></label>
+   <label>IMAP sunucusu<input name="imapHost" required></label>
+   <label>IMAP portu<input name="imapPort" type="number" min="1" max="65535" value="993" required></label>
+   <label>IMAP bağlantı güvenliği<select name="imapTLS"><option value="tls">TLS</option><option value="starttls">STARTTLS</option></select></label>
+   <label>SMTP sunucusu<input name="smtpHost" required></label>
+   <label>SMTP portu<input name="smtpPort" type="number" min="1" max="65535" value="587" required></label>
+   <label>SMTP bağlantı güvenliği<select name="smtpTLS"><option value="starttls">STARTTLS</option><option value="tls">TLS</option></select></label>
+   <label id="passfield">Parola / uygulama parolası<input name="pass" type="password" autocomplete="new-password"></label>
+  </div>
+  <fieldset id="oauth" hidden><legend>OAuth2</legend><p>Kendi OAuth uygulamanın istemci kimliğini kullanarak tarayıcıda izin ver veya hazır bir token gir. Kayıtlı gizli alanları değiştirmek istemiyorsan boş bırak.</p>
+   <div class="fields">
+    <label>Sağlayıcı<select name="provider"><option value="google">Google</option><option value="microsoft">Microsoft</option></select></label>
+    <label>İstemci kimliği<input name="clientId"></label>
+    <label>İstemci sırrı (gerekiyorsa)<input name="clientSecret" type="password"></label>
+    <label>Yenileme tokenı<input name="refreshToken" type="password"></label>
+    <label>Erişim tokenı<input name="accessToken" type="password"></label>
+   </div>
+   <div class="bar"><button type="button" id="authorize" class="quiet">Tarayıcıda OAuth izni ver</button><span id="oauth-status" role="status"></span></div>
+  </fieldset>
+  <button>Hesabı kaydet</button>
+ </form>
+</details>
+<section class="box" aria-label="Posta kutusu">
+ <div class="bar">
+  <label>Posta hesabı<select id="in-account"></select></label>
+  <button id="connect">Klasörleri getir</button>
+  <label>Klasör<select id="folder"><option>INBOX</option></select></label>
+  <button id="reload" class="quiet">Yenile</button>
+  <button id="new-message" class="quiet">Yeni posta</button>
+ </div>
+ <form id="search" class="bar"><label>Seçili klasörde ara<input id="term" type="search" maxlength="120" placeholder="Konu, gönderen veya içerik"></label><button class="quiet">Ara</button></form>
+ <div class="mail">
+  <div id="messages" aria-label="Mesaj listesi"></div>
+  <article id="reader"><p>Okumak için bir mesaj seç.</p></article>
+ </div>
+ <form class="bar" id="archive"><label>Son kaç mesaj ZIP’e alınsın?<input name="limit" type="number" min="1" max="100" value="30" required></label><button class="quiet">Klasörü ZIP olarak indir</button></form>
+</section>
+<details id="compose"><summary>E-posta yaz</summary>
+ <form id="send"><label>Alıcılar (virgülle ayır)<input name="to" required></label><label>Konu<input name="subject" maxlength="300"></label><label>Mesaj<textarea name="text" rows="7"></textarea></label><button>Gönder</button></form>
+</details>
+<details><summary>Yerel API erişim tokenları</summary>
+ <p>Token seçtiğin hesaplarla sınırlıdır. Süresiz tokenlar yalnızca okur. Yapay zekâ düzenleme tokenı en fazla 60 dakika geçerlidir ve öneriler sen onaylamadan uygulanmaz.</p>
+ <form id="mint" class="bar">
+  <label>Hesaplar<select id="token-accounts" name="ids" multiple required size="3"></select></label>
+  <label>Yetki<select name="scope"><option value="headers">Klasörler ve başlıklar</option><option value="read">Klasörler, başlıklar ve içerik</option><option value="manage">Yapay zekâ: okuma ve düzenleme önerisi</option></select></label>
+  <label>Dakika<input name="minutes" type="number" min="1" max="1440" value="30" required></label>
+  <label class="check"><input type="checkbox" name="persistent"> Süresiz token</label>
+  <button>Token oluştur</button>
+ </form>
+ <textarea id="token-value" readonly hidden rows="3" aria-label="Yeni erişim tokenı"></textarea>
+ <button type="button" id="copy-token" class="quiet" hidden>Tokenı kopyala</button>
+ <div id="tokens"></div>
+</details>
+<details id="ai-changes"><summary>Yapay zekâ düzenleme önerileri <span id="plan-count"></span></summary>
+ <p>Bu öneriler henüz uygulanmadı. Konu, gönderen ve hedefi gözden geçir. Gönderim ve kalıcı silme yapılamaz.</p>
+ <button type="button" id="refresh-plans" class="quiet">Önerileri yenile</button>
+ <div id="plans" aria-live="polite"></div>
+</details>
+<details><summary>Şifreli ayar yedeği ve geri yükleme</summary>
+ <p>Yedek, hesap ayarlarını ve giriş bilgilerini kasa parolası ile şifreler. Mesajlar ayrı ZIP dosyası olarak indirilir.</p>
+ <button id="backup" class="quiet">Ayar yedeğini indir</button>
+ <form id="restore" class="bar"><label>Yedek dosyası<input type="file" name="file" accept=".freellmail" required></label>
+  <label>Yedeğin kasa parolası<input name="password" type="password" minlength="12" maxlength="512" required></label><button>Yedeği geri yükle</button></form>
+</details>
+</section>
+</main>
+</body></html>
