@@ -140,3 +140,35 @@ kalıcı silme yapamaz.
 | USDT · BNB Smart Chain (BEP20 / BSC) | `0x15aac92a1945ddbe5c79304bfa388d6be99b26a3` |
 
 Göndermeden önce ağı ve adresi doğrulayın. Kripto transferleri geri alınamaz.
+---
+
+## 💝 Destekle / Support
+
+Eğer bu proje sana yararlı olduysa, lütfen destekle:
+
+- **Bağış**: [nowpayments.io/donation/tapsin](https://nowpayments.io/donation/tapsin)
+- **GitHub Sponsor**: [Sponsor olmak için tıkla](https://github.com/sponsors/tapsin)
+- **Ko-fi**: [Ko-fi.com/tapsin](https://ko-fi.com/tapsin)
+- ⭐ **GitHub'da yıldız ver** — Gratis ve yardımcı!
+
+---
+
+## 🙏 Teşekkürler
+
+Tüm açık kaynaklı kütüphanelere ve topluluğa teşekkürler.
+
+---
+
+## 👨‍💻 Yazar
+
+**Sercan Tapşin** ([@tapsin](https://github.com/tapsin))
+
+---
+
+## 📝 License
+
+MIT License — [LICENSE](LICENSE) dosyasını oku
+
+---
+
+Made with ❤️ by Sercan Tapşin
